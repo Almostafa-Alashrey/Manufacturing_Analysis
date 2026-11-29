@@ -26,8 +26,6 @@ Manufacturing_Analysis/
 │   └── Cleaned_Data/              # dataset after cleaning (used by the model)
 ├── Data Modeling & ERD/           # ERD image and draw.io file
 ├── Star Schema & SQL Queries/     # star schema image and SQL queries
-├── docs/
-│   └── PROJECT_DOCUMENTATION.md   # full project documentation (team template)
 ├── .streamlit/
 │   └── config.toml                # app theme
 ├── Manufacturing_Analysis.ipynb   # data warehouse, EDA, and machine learning
@@ -93,8 +91,3 @@ Open the address shown in the terminal (usually http://localhost:8501).
 
 - The dataset looks synthetic: failures are random and the health columns are almost constant for each machine. The model estimates the long-term health of a machine, not sudden changes.
 - The app ranks machines by health. It does not predict when a machine will fail.
-
-## Documentation
-
-See [`docs/PROJECT_DOCUMENTATION.md`](docs/PROJECT_DOCUMENTATION.md).
-
