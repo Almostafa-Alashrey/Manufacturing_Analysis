@@ -139,24 +139,39 @@ def chart_ranking(table, thresholds, top_n):
 
 
 def chart_by_group(table, group, group_label):
-    """Stacked bars: how many machines are in each status, for every factory / type / line."""
+    """Stacked bars: how many machines are in each status for every factory / type / line.
+    The groups with the most 'Needs attention' machines are at the top."""
     counts = table.groupby([group, 'Status']).size().reset_index(name='Machines')
-    names = sorted(table[group].unique(), key=lambda n: (number_from(n) or 0, str(n)))
-    fig = px.bar(counts, x='Machines', y=group, color='Status', orientation='h',
+
+    # Sort: most 'Needs attention' machines first, then most 'Monitor' machines
+    order = pd.DataFrame({
+        'attention': table[table['Status'] == 'Needs attention'].groupby(group).size(),
+        'monitor': table[table['Status'] == 'Monitor'].groupby(group).size()})
+    order = order.reindex(table[group].unique()).fillna(0)
+    names = order.sort_values(['attention', 'monitor'], ascending=False).index.tolist()
+
+    fig = px.bar(counts, x='Machines', y=group, color='Status', orientation='h', text_auto=True,
                  color_discrete_map=STATUS_COLORS, category_orders={'Status': STATUS_ORDER})
     fig.update_yaxes(categoryorder='array', categoryarray=names, autorange='reversed', title=None)
     fig.update_xaxes(title='Number of machines')
-    fig.update_layout(title=f'Machine status by {group_label}', legend=dict(orientation='h', y=-0.2, title=None))
+    fig.update_layout(title=f'Machine status by {group_label} (most machines needing attention first)',
+                      legend=dict(orientation='h', y=-0.2, title=None))
     return style(fig, height=max(320, 40 * len(names) + 140))
 
 
 def chart_weak_parts(table):
-    weak = table[table['Status'] != 'Healthy']['Weakest part'].value_counts().sort_values()
-    fig = go.Figure(go.Bar(x=weak.values, y=weak.index, orientation='h', marker_color=BLUE,
-                           hovertemplate='%{y}: %{x} machines<extra></extra>'))
-    fig.update_layout(title='Weakest part in machines that need attention or monitoring')
+    """Weakest part of the machines that need attention (red) or monitoring (orange)."""
+    problem = table[table['Status'] != 'Healthy']
+    counts = problem.groupby(['Weakest part', 'Status']).size().reset_index(name='Machines')
+    order = counts.groupby('Weakest part')['Machines'].sum().sort_values(ascending=False).index.tolist()
+
+    fig = px.bar(counts, x='Machines', y='Weakest part', color='Status', orientation='h', text_auto=True,
+                 color_discrete_map=STATUS_COLORS, category_orders={'Status': STATUS_ORDER})
+    fig.update_yaxes(categoryorder='array', categoryarray=order, autorange='reversed', title=None)
     fig.update_xaxes(title='Number of machines')
-    return style(fig, height=max(300, 50 * len(weak) + 120))
+    fig.update_layout(title='Weakest part in machines that need attention or monitoring',
+                      legend=dict(orientation='h', y=-0.2, title=None))
+    return style(fig, height=max(300, 50 * len(order) + 140))
 
 
 def chart_distribution(table, thresholds):
@@ -293,7 +308,7 @@ right.plotly_chart(fig_rank, width='stretch')
 
 figures = [fig_status, fig_rank]
 left, right = st.columns(2)
-group_names = {'Factory': 'factory', 'Type': 'machine type', 'Line': 'production line'}
+group_names = {'Line': 'production line', 'Factory': 'factory', 'Type': 'machine type'}
 group_options = [g for g in group_names if g in view.columns and view[g].nunique() > 1]
 if group_options:
     group = left.radio('Compare by', group_options, horizontal=True, format_func=lambda g: group_names[g].capitalize())
@@ -309,7 +324,18 @@ if 'Weakest part' in view.columns and (view['Status'] != 'Healthy').any():
 
 # ---------------------------------------------------------------- table
 st.subheader('All machines')
-show = view.drop(columns=['machine_id', 'Type'], errors='ignore').copy()
+sort_choices = {'Health score (lowest first)': None, 'Production line': 'Line', 'Factory': 'Factory', 'Status': 'Status'}
+sort_choices = {name: col for name, col in sort_choices.items() if col is None or col in view.columns}
+sort_by = st.selectbox('Sort the table by', list(sort_choices))
+
+table_view = view.copy()
+if sort_choices[sort_by] == 'Status':
+    table_view = table_view.sort_values(['Status', 'Health score'], key=lambda s: s.map(STATUS_ORDER.index) if s.name == 'Status' else s)
+elif sort_choices[sort_by] is not None:
+    column = sort_choices[sort_by]
+    table_view = table_view.sort_values([column, 'Health score'], key=lambda s: s.map(number_from) if s.name == column else s)
+
+show = table_view.drop(columns=['machine_id', 'Type'], errors='ignore').copy()
 show['Status'] = show['Status'].map(STATUS_ICONS)
 st.dataframe(show, width='stretch', hide_index=True,
              column_config={'Health score': st.column_config.ProgressColumn('Health score', min_value=0, max_value=100, format='%.1f')})
