@@ -2,9 +2,21 @@
 
 Graduation project for the **Digital Egypt Pioneers Initiative (DEPI)** – Data Analyst Track.
 
-The project takes machine sensor readings from a smart factory, builds a data warehouse (SQL Server star schema), analyzes the data, and trains a model that estimates the **health score** of every machine. A Streamlit app lets a user upload a CSV file and get a report that shows which machines need maintenance first.
+An end-to-end data project on smart-factory sensor data: data cleaning and modeling, a **SQL Server data warehouse** (star schema and queries), exploratory data analysis, a **machine learning model** that estimates the health of every machine, an interactive **Streamlit app**, and a **Power BI dashboard**.
 
-## Key results
+## Project components
+
+| Component | What it does | Where |
+|---|---|---|
+| Data cleaning | Turns the raw readings into the cleaned dataset | `Data/` |
+| Data modeling | ER diagram and star schema | `Data Modeling & ERD/`, `Star Schema & SQL Queries/` |
+| SQL Server data warehouse | Fact and dimension tables, SQL queries | `Star Schema & SQL Queries/` |
+| Exploratory data analysis | Distributions, relations, and insights | `Manufacturing_Analysis.ipynb` |
+| Machine learning | Health score model (Linear Regression) | Notebook section **Machine Learning Modeling**, `model.joblib` |
+| Streamlit app | Upload a CSV and get a machine health report | `app.py` |
+| Power BI dashboard | Interactive business dashboard | _To be added_ |
+
+## Key results (machine learning)
 
 | Item | Result |
 |---|---|
@@ -38,19 +50,21 @@ Manufacturing_Analysis/
 
 ## Tech stack
 
-Python, pandas, scikit-learn (Linear Regression), LightGBM (experiments), Plotly, Streamlit, SQL Server (SQLAlchemy), Jupyter Notebook.
+Python, pandas, scikit-learn (Linear Regression), LightGBM (experiments), Plotly, Streamlit, SQL Server (T-SQL, SQLAlchemy), Power BI, Jupyter Notebook.
 
 ## System requirements
 
-- Python 3.10 or newer
+- **Python 3.12 or newer** (the pinned library versions need it)
 - 4 GB RAM or more
 - Windows, macOS, or Linux
 - Only for the SQL Server part of the notebook: SQL Server, **ODBC Driver 17 for SQL Server**, and `pip install pyodbc` (it is not in `requirements.txt` because the machine learning section and the app do not need it)
 
 ## Installation
 
+Use a new virtual environment, so the pinned versions in `requirements.txt` are installed:
+
 ```bash
-git clone <repository-url>
+git clone https://github.com/Almostafa-Alashrey/Manufacturing_Analysis.git
 cd Manufacturing_Analysis
 
 python -m venv .venv
@@ -59,6 +73,8 @@ python -m venv .venv
 
 pip install -r requirements.txt
 ```
+
+`model.joblib` was saved with the versions in `requirements.txt` (scikit-learn 1.9.1). Other versions can show an `InconsistentVersionWarning` when the app starts.
 
 ## Configuration
 
@@ -83,7 +99,8 @@ Open the address shown in the terminal (usually http://localhost:8501).
 1. Upload a CSV or Parquet file with the same columns as the cleaned dataset (or click **Try with demo data**).
 2. See the fleet status, the machines that need attention first, and the weakest part of each machine.
 3. Filter by factory, machine type, or status.
-4. Download the report (HTML) or the table (CSV).
+4. Sort the table by health score, production line, factory, or status.
+5. Download the report (HTML) or the table (CSV).
 
 **Status levels** are based on the machines used to train the model: the weakest 10% are *Needs attention*, the next 20% are *Monitor*, and the rest are *Healthy*.
 

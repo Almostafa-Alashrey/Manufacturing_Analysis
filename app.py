@@ -1,6 +1,6 @@
 # Machine Health Report - Streamlit app
 # Run with:  streamlit run app.py
-# It loads the model that was trained and saved in the notebook (model.joblib).
+# It loads the model that was trained and saved in the notebook (ML Model/model.joblib).
 
 import datetime
 import os
@@ -46,7 +46,7 @@ div[data-testid="stMetricLabel"] p {font-size: 0.9rem; color: #5B6678;}
 # ------------------------------------------------------------------ model
 @st.cache_resource(show_spinner='Loading the model (first run can take a few seconds)...')
 def load_model():
-    return joblib.load('model.joblib')
+    return joblib.load('ML Model/model.joblib')
 
 
 def predict_health(data, model_info):
@@ -247,7 +247,7 @@ use_demo = st.session_state.get('use_demo', False)
 
 if uploaded is None and not use_demo:
     st.info('Upload a file with the same columns as the cleaned machine dataset.')
-    if os.path.exists('sample_upload.csv') and st.button('Try with demo data'):
+    if os.path.exists('ML Model/sample_upload.csv') and st.button('Try with demo data'):
         st.session_state['use_demo'] = True
         st.rerun()
     st.stop()
@@ -255,7 +255,7 @@ if uploaded is None and not use_demo:
 if uploaded is not None:
     data = pd.read_parquet(uploaded) if uploaded.name.endswith('.parquet') else pd.read_csv(uploaded)
 else:
-    data = pd.read_csv('sample_upload.csv')
+    data = pd.read_csv('ML Model/sample_upload.csv')
     st.caption('Showing demo data.')
 
 try:
