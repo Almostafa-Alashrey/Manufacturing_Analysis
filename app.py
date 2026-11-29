@@ -104,7 +104,7 @@ def make_machine_table(data, thresholds):
 def style(fig, height=380):
     fig.update_layout(height=height, margin=dict(l=10, r=10, t=50, b=10),
                       paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
-                      title_font_size=16, font_family='sans-serif')
+                      font_family='sans-serif')
     return fig
 
 
@@ -191,7 +191,9 @@ def chart_gauge(score, thresholds, color):
                    steps=[dict(range=[40, thresholds['attention']], color='#F4A3A6'),
                           dict(range=[thresholds['attention'], thresholds['monitor']], color='#F8D28A'),
                           dict(range=[thresholds['monitor'], 100], color='#A6E0C5')])))
-    return style(fig, height=250)
+    fig = style(fig, height=250)
+    fig.update_layout(margin=dict(l=10, r=10, t=20, b=10))   # no title, so less space on top
+    return fig
 
 
 def chart_sensors(machine_data):
