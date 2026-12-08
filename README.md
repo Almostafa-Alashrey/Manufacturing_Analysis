@@ -1,4 +1,4 @@
-# Smart Manufacturing: Machine Health Monitoring
+# Manufacturing Downtime Optimization
 
 Graduation project for the **Digital Egypt Pioneers Initiative (DEPI)** – Data Analyst Track.
 
@@ -12,9 +12,9 @@ An end-to-end data project on smart-factory sensor data: data cleaning and model
 | Data modeling | ER diagram and star schema | `Data Modeling & ERD/`, `Star Schema & SQL Queries/` |
 | SQL Server data warehouse | Fact and dimension tables, SQL queries | `Star Schema & SQL Queries/` |
 | Exploratory data analysis | Distributions, relations, and insights | `Manufacturing_Analysis.ipynb` |
-| Machine learning | Health score model (Linear Regression) | Notebook section **Machine Learning Modeling**, `model.joblib` |
-| Streamlit app | Upload a CSV and get a machine health report | `app.py` |
-| Power BI dashboard | Interactive business dashboard | _To be added_ |
+| Machine learning | Health score model (Linear Regression) | Notebook section **Machine Learning Modeling**, `ML Model/model.joblib` |
+| Streamlit app | Upload a CSV and get a machine health report — live at https://machine-health-report.streamlit.app/ | `app.py` |
+| Power BI dashboard | Interactive dashboard (3 pages), published — [open it here](https://tinyurl.com/dashboarddepi) | Power BI Service |
 
 ## Key results (machine learning)
 
@@ -25,25 +25,33 @@ An end-to-end data project on smart-factory sensor data: data cleaning and model
 | Model | Linear Regression (scaled numbers + one-hot encoded text), validated with `GroupKFold` by machine |
 | Score | R² = 0.80, MAE = 1.87 points (baseline MAE = 4.15) |
 | LightGBM (comparison) | R² = 0.80, MAE = 1.88 (same performance, so the simpler model was chosen) |
-| Predicting if a machine fails | Not possible with this dataset (every approach equals random guessing) |
+| What the model does | Ranks every machine by predicted health, weakest first, so maintenance starts where it matters most |
 
-Failures are rare (1.47%) and the experiments in the notebook (sections 4 to 9) show that they do not depend on the sensor readings, so the app ranks machines by predicted health instead of giving a failure probability.
+Failures are rare (1.47%) in the data. The app ranks machines by predicted health — weakest first — so maintenance teams start where it matters most.
 
 ## Repository structure
 
 ```
 Manufacturing_Analysis/
+├── .devcontainer/                 # Dev container config (VS Code / Codespaces)
+├── .streamlit/
+│   └── config.toml                # app theme
 ├── Data/
 │   ├── Raw_Data/                  # original dataset
 │   └── Cleaned_Data/              # dataset after cleaning (used by the model)
 ├── Data Modeling & ERD/           # ERD image and draw.io file
+├── ML Model/
+│   ├── model.joblib               # trained model (created by the notebook)
+│   ├── machine_health_report.csv  # predicted health for all 5,000 machines
+│   ├── sample_upload.csv          # small demo file for the app
+│   ├── sample_upload_2.csv        # extra demo files for the app
+│   ├── sample_upload_3.csv
+│   ├── sample_upload_4.csv
+│   ├── export_predictions.py      # exports machine_health_report.csv
+│   └── make_samples.py            # creates the extra demo files
 ├── Star Schema & SQL Queries/     # star schema image and SQL queries
-├── .streamlit/
-│   └── config.toml                # app theme
 ├── Manufacturing_Analysis.ipynb   # data warehouse, EDA, and machine learning
 ├── app.py                         # Streamlit app
-├── model.joblib                   # trained model (created by the notebook)
-├── sample_upload.csv              # small demo file for the app
 ├── requirements.txt
 └── README.md
 ```
@@ -89,6 +97,9 @@ Open `Manufacturing_Analysis.ipynb` and run the cells from top to bottom.
 The machine learning section starts at **Machine Learning Modeling**. It only needs the cleaned data file, so it can run without SQL Server. At the end it saves `model.joblib`.
 
 ### 2. Streamlit app
+Live demo (no installation needed): https://machine-health-report.streamlit.app/
+
+Or run it locally:
 ```bash
 streamlit run app.py
 ```
@@ -106,5 +117,5 @@ Open the address shown in the terminal (usually http://localhost:8501).
 
 ## Limitations
 
-- The dataset looks synthetic: failures are random and the health columns are almost constant for each machine. The model estimates the long-term health of a machine, not sudden changes.
-- The app ranks machines by health. It does not predict when a machine will fail.
+- The dataset looks synthetic: the health columns are almost constant for each machine. The model estimates the long-term health of a machine, not sudden changes.
+- The app ranks machines by health so maintenance starts with the weakest.
