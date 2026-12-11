@@ -14,7 +14,7 @@ An end-to-end data project on smart-factory sensor data: data cleaning and model
 | Exploratory data analysis | Distributions, relations, and insights | `Manufacturing_Analysis.ipynb` |
 | Machine learning | Health score model (Linear Regression) | Notebook section **Machine Learning Modeling**, `ML Model/model.joblib` |
 | Streamlit app | Upload a CSV and get a machine health report — live at https://machine-health-report.streamlit.app/ | `app.py` |
-| Power BI dashboard | Interactive dashboard (3 pages), published — [open it here](https://app.fabric.microsoft.com/view?r=eyJrIjoiYTAyYmE1MzEtOTEzZC00MzRiLWEwYzYtNDNiNDM5OTlmNDNmIiwidCI6ImI5YmNmYTI2LWI2MzctNGUzMy05M2E4LTY5OWIxNGJlODNhYiIsImMiOjh9&pageName=7807a24962e7122678c1) | Power BI Service |
+| Power BI dashboard | Interactive dashboard (3 pages), published — [open it here](https://app.fabric.microsoft.com/view?r=eyJrIjoiZDMxZDU5ZWYtNDI0MS00OGZlLTkzYzktYjMzMjMxZjVkOWZmIiwidCI6ImI5YmNmYTI2LWI2MzctNGUzMy05M2E4LTY5OWIxNGJlODNhYiIsImMiOjh9&pageName=7807a24962e7122678c1) | Power BI Service |
 
 ## Key results (machine learning)
 
